@@ -106,6 +106,16 @@ header nav a.here{color:var(--text)}
 .textlink{font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;text-decoration-color:rgba(236,236,242,.35);transition:text-decoration-color .2s}
 .textlink:hover{text-decoration-color:currentColor}
 .js.intro .hero h1 .ln>span,.js.swap .hero h1 .ln>span{transform:translateY(60%);filter:blur(14px);opacity:0}
+/* Hero headline, second line: it builds itself letter by letter, each letter dropping in with a small tilt and a bounce.
+   The JS adds .build only when motion is allowed; after the build (.built) letters hop a little under the cursor. */
+.hero h1 .ln.build{overflow:visible}
+.hero h1 .ln.build>span{color:inherit;background:none;-webkit-background-clip:border-box;background-clip:border-box}
+.js.intro .hero h1 .ln.build>span,.js.swap .hero h1 .ln.build>span{transform:none;filter:none;opacity:1}
+.hero h1 .build .wd{display:inline-block;white-space:nowrap}
+.hero h1 .build i{display:inline-block;font-style:normal;color:transparent;background:linear-gradient(180deg,#fff 10%,rgba(236,236,242,.55));-webkit-background-clip:text;background-clip:text;padding-bottom:.18em;margin-bottom:-.18em;transition:transform .8s cubic-bezier(.34,1.56,.64,1) calc(.55s + var(--j)*.04s),opacity .45s ease calc(.55s + var(--j)*.04s)}
+.js.intro .hero h1 .build i,.js.swap .hero h1 .build i{transform:translateY(-1.1em) rotate(var(--r));opacity:0;transition:none}
+.hero h1 .build.built i{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.hero h1 .build.built i:hover{transform:translateY(-.1em) rotate(calc(var(--r)*.35))}
 .js.intro .lede,.js.intro .cta-row,.js.swap .lede,.js.swap .cta-row{opacity:0;transform:translateY(16px)}
 .hero-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding:28px 0 30px;font-size:14px;color:var(--mute)}
 .clock{font-variant-numeric:tabular-nums}
@@ -224,6 +234,10 @@ section{padding:clamp(110px,16vh,180px) 0}
 .mail{font:400 clamp(22px,2.8vw,38px)/1.2 var(--display);letter-spacing:-.02em;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:8px;text-decoration-color:rgba(236,236,242,.3);word-break:break-all}
 .mail:hover{text-decoration-color:currentColor}
 .copy{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:rgba(236,236,242,.06);box-shadow:inset 0 0 0 1px var(--line);cursor:pointer;font-weight:500}
+/* Copying the email folds it into a paper plane (see the header script). */
+.mail{transition:opacity .5s}
+.mail.flying{opacity:0;transition:opacity .12s}
+.plane{position:fixed;left:0;top:0;z-index:60;width:44px;height:30px;margin:-15px 0 0 -22px;pointer-events:none;filter:drop-shadow(0 6px 14px rgba(139,92,246,.45))}
 .copy:hover{background:rgba(236,236,242,.12)}
 .social{display:flex;gap:28px;list-style:none;margin:40px 0 0;padding:0}
 .social a{text-underline-offset:6px;font-weight:500}
@@ -680,8 +694,8 @@ if(introSound.blocked()){holding=1;clearTimeout(r.introTimer);hint.classList.add
         <p class="stage-hint"><span class="hint-d">拖动旋转，Ctrl + 滚轮缩放，点击物品查看</span><span class="hint-t">拖动旋转，点击物品查看</span></p>
       </div>
       <ol class="items" id="items">
-<li data-k="monitor"><button type="button" aria-expanded="false"><span>Codex</span><em>写代码常用</em></button><p>写代码、做项目时，Codex 和 Claude Code 我都经常用。</p></li>
-<li data-k="tower"><button type="button" aria-expanded="false"><span>Claude Code</span><em>写代码常用</em></button><p>和 Codex 一样，Claude Code 也是我写代码时经常用的工具。</p></li>
+<li data-k="codex"><button type="button" aria-expanded="false"><span>Codex</span><em>写代码常用</em></button><p>写代码、做项目时，Codex 和 Claude Code 我都经常用。</p></li>
+<li data-k="monitor"><button type="button" aria-expanded="false"><span>Claude Code</span><em>写代码常用</em></button><p>和 Codex 一样，Claude Code 也是我写代码时经常用的工具。</p></li>
 <li data-k="laptop"><button type="button" aria-expanded="false"><span>我的电脑</span><em>Windows · i7-13650HX · RTX 4060</em></button><p>Intel Core i7-13650HX 处理器，16 GB 内存（4800 MT/s），NVIDIA GeForce RTX 4060 Laptop GPU（8 GB 显存），总存储空间约 1.40 TB。</p><p>买这台电脑时，觉得大学也就是上上课、玩玩游戏。现在想想，有点后悔。</p></li>
 <li data-k="notes"><button type="button" aria-expanded="false"><span>课外在学什么</span><em>营养健康、健身与 AI 动态</em></button><p>平时喜欢健身，最近也在学一些营养和健康方面的知识。也会关注 AI 新闻，看看最近又有什么新东西。</p></li>
 <li data-k="shelf"><button type="button" aria-expanded="false"><span>项目与书籍</span><em>我在做的项目和读的书</em></button><p><a href="#work">Pre-FoG</a>：跟随教授研究冻结步态的提前预测。</p><p><a href="#work">课堂 PPT 大纲生成小程序</a>：我的个人项目，把课堂 PPT 照片整理成可编辑的大纲，支持导出 Word。</p><p><a href="#work">Evidence-Map</a>：我的个人项目，用代码地图和源码引用帮助初学者理解自己的仓库。</p><p>在读《软件工程与实践》。</p></li>
@@ -718,7 +732,31 @@ var el=document.getElementById('clockTime'),f;
 try{f=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',hour12:false})}catch(e){}
 function clk(){if(f)el.textContent=f.format(new Date())}clk();setInterval(clk,10000);
 var cp=document.querySelector('.copy'),mail=document.querySelector('.mail');
-cp.onclick=function(){var t=mail.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){cp.textContent='已复制'},function(){cp.textContent='请按 Ctrl+C 复制';var r=document.createRange();r.selectNodeContents(mail);var s=getSelection();s.removeAllRanges();s.addRange(r)});setTimeout(function(){cp.textContent='复制邮箱'},2200)};
+// Copying the email folds it up into a paper plane, which glides to the top right and lands as a ripple in the background.
+function fly(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches||!mail.animate||mail.classList.contains('flying'))return;
+ var r=mail.getBoundingClientRect(),c=mail.cloneNode(true);
+ c.removeAttribute('href');c.setAttribute('aria-hidden','true');
+ c.style.cssText='position:fixed;left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;margin:0;pointer-events:none;z-index:60;transform-origin:50% 50%';
+ document.body.appendChild(c);mail.classList.add('flying');
+ c.animate([{transform:'none',opacity:1},{transform:'scale(.55,.7) skewX(-8deg)',opacity:1,offset:.55},{transform:'scale(.05,.35)',opacity:0}],{duration:440,easing:'cubic-bezier(.55,0,.8,.3)',fill:'forwards'}).onfinish=function(){c.remove()};
+ var pl=document.createElement('div');pl.className='plane';pl.setAttribute('aria-hidden','true');
+ pl.innerHTML='<svg viewBox="0 0 44 30" width="44" height="30"><path d="M1 13 43 2 18 18z" fill="#F4F3F8"/><path d="M18 18 43 2 27 28z" fill="#BDBACB"/><path d="M18 18 21 25 27 28z" fill="#8E8AA3"/></svg>';
+ document.body.appendChild(pl);
+ var x0=r.left+r.width/2,y0=r.top+r.height/2,x1=innerWidth*.8,y1=Math.max(90,innerHeight*.17),
+  P=[[x0,y0],[x0+Math.min(260,innerWidth*.25),y0+70],[x1-Math.min(320,innerWidth*.3),y1+innerHeight*.35],[x1,y1]];
+ function at(t){var u=1-t;return [0,1].map(function(k){return u*u*u*P[0][k]+3*u*u*t*P[1][k]+3*u*t*t*P[2][k]+t*t*t*P[3][k]})}
+ var K=[],n=28;
+ for(var i=0;i<=n;i++){var t=i/n,e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,p=at(e),q=at(Math.min(1,e+.01)),pr=at(Math.max(0,e-.01)),
+  ang=Math.atan2(q[1]-pr[1],q[0]-pr[0])*180/Math.PI,sc=t<.12?.3+t/.12*.7:1-.55*Math.max(0,(t-.6)/.4);
+  K.push({transform:'translate('+p[0].toFixed(1)+'px,'+p[1].toFixed(1)+'px) rotate('+ang.toFixed(1)+'deg) scale('+sc.toFixed(3)+')',opacity:t<.06?t/.06:t>.86?(1-t)/.14:1})}
+ var S=window.laSound,a=S&&S.ready&&S.ready();
+ if(a&&S.master&&S.noise){var src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain(),t0=a.currentTime+.3;src.buffer=S.noise;f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(500,t0);f.frequency.exponentialRampToValueAtTime(2600,t0+.7);f.frequency.exponentialRampToValueAtTime(900,t0+1.5);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.07,t0+.5);g.gain.exponentialRampToValueAtTime(.0001,t0+1.6);src.connect(f);f.connect(g);g.connect(S.master);src.start(t0);src.stop(t0+1.7)}
+ pl.animate(K,{duration:1700,delay:260,fill:'both'}).onfinish=function(){pl.remove();if(window.laField)laField.ripple(x1,y1)};
+ setTimeout(function(){mail.classList.remove('flying')},2300);
+}
+cp.onclick=function(){var t=mail.textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){fly();cp.textContent='已复制'},function(){cp.textContent='请按 Ctrl+C 复制';var r=document.createRange();r.selectNodeContents(mail);var s=getSelection();s.removeAllRanges();s.addRange(r)});setTimeout(function(){cp.textContent='复制邮箱'},2200)};
 var ol=document.querySelector('.path');
 var cmd=document.createElement('code');cmd.className='cmd';cmd.textContent='$ git log --graph   # 点击记录可收起或展开详情';ol.parentNode.insertBefore(cmd,ol);
 [].forEach.call(ol.children,function(li,i){
@@ -847,12 +885,12 @@ R.setClearColor(0x07070B,1);
 // Touch devices render at 1x: the lines stay crisp enough and phones keep their battery.
 var dpr=Math.min(devicePixelRatio||1,matchMedia('(pointer:coarse)').matches?1:1.5);R.setPixelRatio(dpr);
 var S=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
-var U={uRes:{value:new THREE.Vector2(1,1)},uTime:{value:0},uMouse:{value:new THREE.Vector2(9,9)},uPress:{value:0},uStir:{value:0},uFade:{value:1},uReveal:{value:0},uDpr:{value:dpr},uPortrait:{value:0},uZoom:{value:0}};
+var U={uRes:{value:new THREE.Vector2(1,1)},uTime:{value:0},uMouse:{value:new THREE.Vector2(9,9)},uPress:{value:0},uStir:{value:0},uFade:{value:1},uReveal:{value:0},uDpr:{value:dpr},uPortrait:{value:0},uZoom:{value:0},uRip:{value:new THREE.Vector3(0,0,-1)}};
 var M=new THREE.ShaderMaterial({uniforms:U,extensions:{derivatives:true},depthTest:false,depthWrite:false,
 vertexShader:'void main(){gl_Position=vec4(position.xy,0.0,1.0);}',
 fragmentShader:[
 'precision highp float;',
-'uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uPress;uniform float uStir;uniform float uFade;uniform float uReveal;uniform float uDpr;uniform float uPortrait;uniform float uZoom;',
+'uniform vec2 uRes;uniform float uTime;uniform vec2 uMouse;uniform float uPress;uniform float uStir;uniform float uFade;uniform float uReveal;uniform float uDpr;uniform float uPortrait;uniform float uZoom;uniform vec3 uRip;',
 'vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}',
 'vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}',
 'vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}',
@@ -876,6 +914,8 @@ fragmentShader:[
 ' h+=0.42*sin(p.x*2.4-t*0.85+snoise(vec3(p*0.35,t*0.04))*1.6)*exp(-path*path*1.6);',
 ' vec2 d=pm-uMouse;h-=uPress*0.75*exp(-dot(d,d)*3.0);',
 ' h+=uStir*p.y*0.5;',
+// A ring spreading out from where the paper plane lands (uRip.z is its age in seconds, below zero when there is none).
+' if(uRip.z>=0.0){float e=length(pm-uRip.xy)-uRip.z*0.65;h+=0.6*sin(e*15.0)*exp(-e*e*18.0)*exp(-uRip.z*1.1);}',
 ' return h;}',
 'float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}',
 // Dust in the light: sparse specks on a grid of cells (in CSS pixels). Each speck lives a few seconds,
@@ -947,6 +987,7 @@ function size(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);U.uRes.value
 addEventListener('resize',size);size();
 
 var mx=9,my=9,tmx=9,tmy=9,press=0,tpress=0,lastY=scrollY,vel=0,stir=0,t=Math.random()*40,last=0,revealStart=-1,hero=document.querySelector('.hero');
+window.laField={ripple:function(cx,cy){var h=innerHeight;U.uRip.value.set((cx-innerWidth/2)/h*2,-(cy-h/2)/h*2,0);start()}};
 addEventListener('pointermove',function(e){if(e.pointerType==='touch')return;var h=innerHeight;tmx=(e.clientX-innerWidth/2)/h*2;tmy=-(e.clientY-h/2)/h*2;tpress=1;if(mx>8){mx=tmx;my=tmy}},{passive:true});
 document.addEventListener('pointerleave',function(){tpress=0});
 // Bright at the hero, quiet through the content, bright again as the contact section arrives.
@@ -970,6 +1011,7 @@ function frame(now){
  stir+=((Math.max(-1,Math.min(1,vel/2500)))*.35-stir)*.06;
  tpress*=.995;
  mx+=(tmx-mx)*.08;my+=(tmy-my)*.08;press+=(tpress-press)*.06;
+ if(U.uRip.value.z>=0){U.uRip.value.z+=dt;if(U.uRip.value.z>3.5)U.uRip.value.z=-1}
  U.uTime.value=t;U.uMouse.value.set(mx,my);U.uPress.value=press;U.uStir.value=stir;U.uFade.value=fade();U.uZoom.value=zoom();
  // While the field is dimmed behind content, half the frame rate is plenty.
  odd=!odd;if(U.uFade.value<.4&&odd)return;
@@ -982,19 +1024,86 @@ start();
 </script>
 
 <script>
-// My desk: an interactive Three.js scene. Lighting follows the time of day in Wenzhou,
-// and the monitor shows the pixel-life room pixel LA is in right now.
+// My desk: an interactive Three.js scene. Lighting follows the time of day in Wenzhou, and the monitor shows the
+// Claude desktop app at work. The first time the desk scrolls into view, the things on it drop into place one by one,
+// and hovering an object (or its line in the list) plays a small synthesized sound. Sounds follow the speaker button.
 (function(){
 var items=document.getElementById('items'),stage=document.getElementById('stage'),cv=document.getElementById('cv');
 var lis=[].slice.call(items.children),sel=null,hov=null,groups={},vis=true,drag=false;
-var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
-var V={monitor:[.15,1.4,2.8,0,1.5,-.35],laptop:[.55,1.25,2.8,-1.15,.95,.1],tower:[.6,1.3,3.2,1.95,.4,0],notes:[.35,1.1,2.1,1,.83,.38],shelf:[.35,1.35,3.4,-1.5,2.2,-1.45],mug:[.3,1.15,1.8,-.65,.9,.35]};
+var reduce=matchMedia('(prefers-reduced-motion:reduce)').matches,zh=/^zh/i.test(document.documentElement.lang);
+var V={monitor:[.1,1.42,2.05,0,1.5,-.35],codex:[.22,1.3,1.75,-1.2,1,-.05],laptop:[.55,1.25,2.8,-1.15,.95,.1],notes:[.35,1.1,2.1,1,.83,.38],shelf:[.35,1.35,3.4,-1.5,2.2,-1.45],mug:[.3,1.15,1.8,-.65,.9,.35]};
 var DEF=[.45,1.2,5.4,0,1.15,0],goal=DEF.slice(),cur=reduce?DEF.slice():[-.5,1.2,7.2,0,1.15,0];
 function glow(){Object.keys(groups).forEach(function(k){var v=k===sel?.38:k===hov?.2:0;groups[k].forEach(function(m){if(m.material.emissive){m.material.emissive.setHex(0x8B5CF6);m.material.emissiveIntensity=v}})})}
 function pick(k){sel=sel===k?null:k;lis.forEach(function(li){var o=li.getAttribute('data-k')===sel;li.classList.toggle('open',o);li.querySelector('button').setAttribute('aria-expanded',o)});goal=(sel&&V[sel]||DEF).slice();glow();if(sel&&matchMedia('(max-width:980px)').matches)stage.scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});else if(sel)reveal()}
 /* Side by side the list has a fixed height and scrolls, so bring an opened item fully into view inside it (without moving the page). */
 function reveal(){var L=lis[0].parentNode,li=L.querySelector('li.open');if(!li)return;var lr=L.getBoundingClientRect(),r=li.getBoundingClientRect(),top=r.top-lr.top-8,d=r.top<lr.top+8?top:Math.min(r.bottom-lr.bottom+8,top);if(Math.abs(d)>1&&(d<0||r.bottom>lr.bottom-8))L.scrollBy({top:d,behavior:reduce?'auto':'smooth'})}
-lis.forEach(function(li){li.querySelector('button').onclick=function(){pick(li.getAttribute('data-k'))}});
+
+// Small sounds, synthesized like the intro's. They go through the shared sound module (la-sound.js),
+// so they stay silent while sound is off or before the browser allows audio.
+var foley=(function(){
+ function snd(){var S=window.laSound,c=S&&S.ready();return c&&S.master?{c:c,S:S}:null}
+ function out(a,g,wet){g.connect(a.S.master);if(wet&&a.S.verb){var s=a.c.createGain();s.gain.value=wet;g.connect(s);s.connect(a.S.verb)}}
+ function env(g,t,peak,dec){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dec)}
+ function tone(a,f,t,peak,dec,f2){var o=a.c.createOscillator(),g=a.c.createGain();o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dec*.6);o.connect(g);out(a,g,.15);env(g,t,peak,dec);o.start(t);o.stop(t+dec+.05)}
+ function hiss(a,t,dur,type,f,peak,q){if(!a.S.noise)return;var s=a.c.createBufferSource(),fl=a.c.createBiquadFilter(),g=a.c.createGain();s.buffer=a.S.noise;fl.type=type;fl.frequency.value=f;fl.Q.value=q||.9;s.connect(fl);fl.connect(g);out(a,g,.08);env(g,t,peak,dur);s.start(t,Math.random()*.4);s.stop(t+dur+.05)}
+ var K={
+  monitor:function(a,t){tone(a,1046.5,t,.045,.35);tone(a,1568,t+.07,.035,.45)},                       // a soft app chime
+  codex:function(a,t){for(var i=0;i<3;i++)hiss(a,t+i*.055,.03,'highpass',2400,.11)},                  // three key clicks
+  laptop:function(a,t){hiss(a,t,.025,'highpass',1800,.09);hiss(a,t+.09,.025,'highpass',1600,.07);tone(a,180,t+.16,.04,.06)},
+  notes:function(a,t){hiss(a,t,.16,'bandpass',3200,.07,.6);hiss(a,t+.06,.12,'bandpass',4200,.05,.6)},  // a page turning
+  shelf:function(a,t){tone(a,110,t,.16,.18,60);hiss(a,t,.06,'lowpass',500,.09)},                       // a book set down
+  mug:function(a,t){tone(a,2093,t,.045,.5);tone(a,5274,t,.02,.25)},                                   // ceramic clink
+  thud:function(a,t){tone(a,130,t,.2,.2,55);hiss(a,t,.05,'lowpass',700,.1)}};
+ var last=0;
+ K['mug-drop']=K.mug;
+ return function(k){if(!K[k])return;var n=performance.now();if(k!=='thud'&&k!=='mug-drop'&&n-last<140)return;last=n;var a=snd();if(a)K[k](a,a.c.currentTime)};
+})();
+lis.forEach(function(li){var b=li.querySelector('button'),k=li.getAttribute('data-k');b.onclick=function(){pick(k)};b.addEventListener('pointerenter',function(){foley(k)})});
+
+// The Claude desktop app on the monitor: a conversation that plays out, then starts again.
+var APP=zh?{title:'个人网站',fresh:'新建会话',recent:'最近',sessions:['个人网站','Pre-FoG 数据检查','SourceTrace 测试','DailyBoss 战斗'],user:'给我的 3D 桌面加一把椅子',a1:'好的，我在桌子前面加一把办公椅。',a2:'完成了，椅子放在键盘左边。',reply:'回复 Claude…'}
+ :{title:'Personal website',fresh:'New session',recent:'Recents',sessions:['Personal website','Pre-FoG data checks','SourceTrace tests','DailyBoss fights'],user:'Add a chair to my 3D desk',a1:"I'll add an office chair in front of the desk.",a2:'Done. The chair sits just left of the keyboard.',reply:'Reply to Claude…'};
+var TOOLS=[['Read','index.html',''],['Edit','index.html','+38 −2'],['Bash','node verify-intro.cjs','']];
+var SANS=' "Geist","Noto Sans SC","Microsoft YaHei",sans-serif',SERIF='Georgia,"Noto Serif SC","Songti SC",serif',MONO='"Geist Mono",Consolas,monospace';
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function spark(g,x,y,r,c){g.save();g.strokeStyle=c;g.lineCap='round';g.lineWidth=r*.32;for(var i=0;i<8;i++){var a=i*Math.PI/4+.2,l=i%2?r*.72:r;g.beginPath();g.moveTo(x+Math.cos(a)*r*.22,y+Math.sin(a)*r*.22);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}g.restore()}
+function claudeApp(g,s){
+ var W=768,H=432,cl='#D97757',ink='#ECEAE2',dim='#A9A79F',faint='#7E7C75';
+ g.textBaseline='alphabetic';g.textAlign='left';
+ g.fillStyle='#262624';g.fillRect(0,0,W,H);
+ // Sidebar
+ g.fillStyle='#1E1D1C';g.fillRect(0,0,172,H);g.fillStyle='#34332F';g.fillRect(172,0,1,H);
+ spark(g,27,29,11,cl);g.fillStyle=ink;g.font='600 17px '+SERIF;g.fillText('Claude',46,35);
+ g.fillStyle='#2F2E2B';rr(g,14,54,144,32,9);g.fill();g.fillStyle=ink;g.font='500 13px'+SANS;g.fillText('+  '+APP.fresh,28,75);
+ g.fillStyle=faint;g.font='500 11px'+SANS;g.fillText(APP.recent,18,114);
+ APP.sessions.forEach(function(t,i){var y=140+i*30;if(!i){g.fillStyle='#35342F';rr(g,10,y-20,152,28,8);g.fill()}g.fillStyle=i?dim:ink;g.font='500 13px'+SANS;g.fillText(t,20,y)});
+ g.fillStyle='#F2B632';g.beginPath();g.arc(28,402,13,0,6.3);g.fill();g.fillStyle='#1E1D1C';g.font='700 11px'+SANS;g.textAlign='center';g.fillText('LA',28,406);g.textAlign='left';
+ // Top bar: session title and the Chat / Code switch
+ g.fillStyle=ink;g.font='500 13px'+SANS;g.fillText(APP.title,192,33);
+ g.fillStyle='#1E1D1C';rr(g,410,16,124,28,9);g.fill();g.fillStyle='#3A3935';rr(g,472,19,59,22,7);g.fill();
+ g.font='500 12px'+SANS;g.textAlign='center';g.fillStyle=dim;g.fillText('Chat',441,35);g.fillStyle=ink;g.fillText('Code',501,35);g.textAlign='left';
+ function typed(txt,t0,dur){var k=Math.max(0,Math.min(1,(s-t0)/dur));return Array.from(txt).slice(0,Math.round(k*Array.from(txt).length)).join('')}
+ var caret=Math.floor(s*2.5)%2;
+ // The user's message
+ if(s>.6){g.font='14px'+SANS;var w=g.measureText(APP.user).width;g.fillStyle='#3A3935';rr(g,740-w-30,62,w+30,36,12);g.fill();g.fillStyle=ink;g.fillText(APP.user,740-w-15,85)}
+ // Claude's reply, its tool calls, and the wrap-up
+ if(s>1.1){spark(g,208,128,8,cl);g.fillStyle=ink;g.font='15px '+SERIF;var a1=typed(APP.a1,1.2,1.6);g.fillText(a1+(s<2.9&&caret?'▍':''),226,133)}
+ TOOLS.forEach(function(r,i){var t0=3.1+i*.9;if(s<t0)return;var y=160+i*32,done=s>t0+.6;
+  g.fillStyle='#2E2D2A';rr(g,222,y,500,26,7);g.fill();
+  if(done){g.strokeStyle='#8FB996';g.lineWidth=2;g.beginPath();g.moveTo(234,y+13);g.lineTo(238,y+17);g.lineTo(245,y+9);g.stroke()}
+  else{g.strokeStyle=cl;g.lineWidth=2;g.beginPath();var a=s*9;g.arc(239,y+13,5,a,a+4.2);g.stroke()}
+  g.font='600 12px '+MONO;g.fillStyle=ink;g.fillText(r[0],254,y+17);var x=254+g.measureText(r[0]).width+10;
+  g.font='12px '+MONO;g.fillStyle=dim;g.fillText(r[1],x,y+17);
+  if(r[2]&&done){x+=g.measureText(r[1]).width+12;g.fillStyle='#8FB996';g.fillText('+38',x,y+17);g.fillStyle='#F0566A';g.fillText('−2',x+g.measureText('+38 ').width,y+17)}
+ });
+ if(s>5.9){g.fillStyle=ink;g.font='15px '+SERIF;var a2=typed(APP.a2,6,1.5);g.fillText(a2+(s<7.6&&caret?'▍':''),226,282)}
+ // The reply box
+ g.fillStyle='#30302D';rr(g,200,346,540,62,15);g.fill();g.strokeStyle='#45443F';g.lineWidth=1;g.stroke();
+ g.fillStyle=faint;g.font='14px'+SANS;g.fillText(APP.reply,218,374);
+ g.fillStyle=cl;g.beginPath();g.arc(714,384,14,0,6.3);g.fill();
+ g.strokeStyle='#fff';g.lineWidth=2.2;g.lineCap='round';g.beginPath();g.moveTo(714,391);g.lineTo(714,378);g.moveTo(709,383);g.lineTo(714,378);g.lineTo(719,383);g.stroke();g.lineCap='butt';
+}
+
 function init(){
 var R=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 R.setPixelRatio(Math.min(devicePixelRatio||1,2));
@@ -1010,34 +1119,54 @@ function mat(c){return new THREE.MeshStandardMaterial({color:c,roughness:.82,met
 function reg(m,k){if(k){m.userData.k=k;picks.push(m);(groups[k]=groups[k]||[]).push(m)}}
 function sh(m,big){m.receiveShadow=true;m.castShadow=!big}
 function box(w,h,d,c,x,y,z,p,k){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y,z);sh(m,w>=7);(p||S).add(m);reg(m,k);return m}
-function cyl(a,b,h,c,x,y,z,k){var m=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,24),mat(c));m.position.set(x,y,z);sh(m);S.add(m);reg(m,k);return m}
-function tex(w,h,fn){var c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));return new THREE.CanvasTexture(c)}
+function cyl(a,b,h,c,x,y,z,p,k){var m=new THREE.Mesh(new THREE.CylinderGeometry(a,b,h,24),mat(c));m.position.set(x,y,z);sh(m);(p||S).add(m);reg(m,k);return m}
+function tex(w,h,fn){var c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));var t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 function screen(w,h,t,x,y,z,p,k){var m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));m.position.set(x,y,z);(p||S).add(m);reg(m,k)}
+// Each thing on the desk is its own group, so it can drop into place on its own.
+var drops=[];function G(){var g=new THREE.Group();S.add(g);drops.push(g);return g}
 var INK=0x1C1F2E,BIRCH=0xDCC6A6,LEG=0xBDA584,CORAL=0xF0566A,GOLD=0xF2B632,VIOLET=0x8B5CF6,PAPER=0xFBF8F0,SAGE=0x8FB996;
-var T1=tex(512,288,function(g){g.fillStyle='#FFFFFF';g.fillRect(0,0,512,288)});
-var T2=tex(256,160,function(g){g.fillStyle='#1C1F2E';g.fillRect(0,0,256,160);g.font='16px monospace';g.fillStyle='#F6C35B';g.fillText('$ npm run dev',10,28);g.fillStyle='#8FB996';g.fillText('ready on :3000',10,52);g.fillStyle='#F6C35B';g.fillText('$ git status',10,84);g.fillStyle='#E7E9F2';g.fillText('nothing to commit',10,108);g.fillStyle='#F6C35B';g.fillText('$ _',10,140)});
+var T1=tex(768,432,function(g){claudeApp(g,reduce?99:0)});
+var T2=tex(256,160,function(g){g.fillStyle='#1C1F2E';g.fillRect(0,0,256,160);g.font='16px monospace';g.fillStyle='#F6C35B';g.fillText('$ codex',10,28);g.fillStyle='#E7E9F2';g.fillText('> tidy the Word export',10,52);g.fillStyle='#8FB996';g.fillText('3 files changed',10,84);g.fillStyle='#A9ADBD';g.fillText('tests passed',10,108);g.fillStyle='#F6C35B';g.fillText('$ _',10,140)});
+// The room: floor, wall, poster, desk.
 box(8,.05,6,0xE4E6EB,0,-.025,0);box(8,3.6,.05,0xF1F2F5,0,1.8,-1.65);
 box(.9,1.2,.02,VIOLET,1.6,2,-1.61);box(.7,.9,.02,PAPER,1.6,2,-1.6);
 box(.12,.12,.021,GOLD,1.48,2.12,-1.59);box(.22,.04,.021,CORAL,1.7,1.88,-1.59);
 box(3.2,.07,1.4,BIRCH,0,.76,0);
 [[-1.5,-.6],[1.5,-.6],[-1.5,.6],[1.5,.6]].forEach(function(p){box(.07,.76,.07,LEG,p[0],.38,p[1])});
-box(.4,.02,.22,INK,0,.8,-.35,0,'monitor');box(.06,.3,.04,INK,0,.95,-.38,0,'monitor');box(1.5,.88,.05,INK,0,1.5,-.4,0,'monitor');
-screen(1.4,.78,T1,0,1.5,-.37,0,'monitor');
-box(.95,.035,.3,0xF4F4F6,0,.815,.3);box(.88,.01,.23,0xD5D7DD,0,.84,.3);box(.07,.03,.11,0xF4F4F6,.65,.815,.3);
-var N=new THREE.Group();N.position.set(1,.795,.38);N.rotation.y=-.25;S.add(N);box(.3,.025,.22,CORAL,0,.0125,0,N,'notes');box(.27,.015,.2,PAPER,.01,.03,0,N,'notes');box(.18,.012,.012,GOLD,.02,.045,.02,N,'notes');
-var L=new THREE.Group();L.position.set(-1.15,.795,.1);L.rotation.y=.45;S.add(L);
+box(1.6,.04,.3,BIRCH,-1.5,2,-1.48,0,'shelf');box(1.6,.04,.3,BIRCH,-1.5,2.55,-1.48,0,'shelf');
+// Monitor (Claude Code).
+var gM=G();box(.4,.02,.22,INK,0,.8,-.35,gM,'monitor');box(.06,.3,.04,INK,0,.95,-.38,gM,'monitor');box(1.5,.88,.05,INK,0,1.5,-.4,gM,'monitor');
+screen(1.4,.78,T1,0,1.5,-.37,gM,'monitor');
+// Keyboard and mouse.
+var gK=G();box(.95,.035,.3,0xF4F4F6,0,.815,.3,gK);box(.88,.01,.23,0xD5D7DD,0,.84,.3,gK);box(.07,.03,.11,0xF4F4F6,.65,.815,.3,gK);
+// Laptop; its screen is Codex.
+var gL=G(),L=new THREE.Group();L.position.set(-1.15,.795,.1);L.rotation.y=.45;gL.add(L);
 box(.6,.02,.42,0xC9CCD3,0,.01,0,L,'laptop');
 var lid=new THREE.Group();lid.position.set(0,.02,-.21);lid.rotation.x=-.3;L.add(lid);
-box(.6,.4,.02,0xC9CCD3,0,.2,0,lid,'laptop');screen(.55,.35,T2,0,.2,.012,lid,'laptop');
-box(.28,.6,.55,0xEDEEF1,1.95,.3,-.1,0,'tower');
-var led=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.01),new THREE.MeshBasicMaterial({color:0x8B5CF6}));led.position.set(1.95,.5,.18);S.add(led);
-box(1.6,.04,.3,BIRCH,-1.5,2,-1.48,0,'shelf');box(1.6,.04,.3,BIRCH,-1.5,2.55,-1.48,0,'shelf');
-[2,2.55].forEach(function(y,j){[CORAL,PAPER,SAGE,BIRCH,GOLD,VIOLET,INK].forEach(function(c,i){if((i+j)%3===2)return;var h=.26+((i*37+j*11)%10)/50;box(.08,h,.22,c,-2.15+i*.1,y+.02+h/2,-1.48,0,'shelf')})});
-cyl(.06,.055,.12,0xFBFBFC,-.65,.855,.35,'mug');
-var hd=new THREE.Mesh(new THREE.TorusGeometry(.035,.01,8,16),mat(0xFBFBFC));hd.position.set(-.59,.855,.35);S.add(hd);reg(hd,'mug');
-var band=new THREE.Mesh(new THREE.CylinderGeometry(.0605,.0605,.03,24),mat(CORAL));band.position.set(-.65,.86,.35);S.add(band);reg(band,'mug');
-cyl(.1,.1,.03,INK,1.25,.81,-.3);cyl(.012,.012,.5,INK,1.25,1.05,-.3);cyl(.04,.1,.12,GOLD,1.25,1.33,-.3);
-var steam=[0,1,2].map(function(){var m=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),new THREE.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:0}));S.add(m);return m}),blink=-1;
+box(.6,.4,.02,0xC9CCD3,0,.2,0,lid,'laptop');screen(.55,.35,T2,0,.2,.012,lid,'codex');
+// Notebook.
+var gN=G(),N=new THREE.Group();N.position.set(1,.795,.38);N.rotation.y=-.25;gN.add(N);box(.3,.025,.22,CORAL,0,.0125,0,N,'notes');box(.27,.015,.2,PAPER,.01,.03,0,N,'notes');box(.18,.012,.012,GOLD,.02,.045,.02,N,'notes');
+// Mug.
+var gU=G();cyl(.06,.055,.12,0xFBFBFC,-.65,.855,.35,gU,'mug');
+var hd=new THREE.Mesh(new THREE.TorusGeometry(.035,.01,8,16),mat(0xFBFBFC));hd.position.set(-.59,.855,.35);gU.add(hd);reg(hd,'mug');
+var band=new THREE.Mesh(new THREE.CylinderGeometry(.0605,.0605,.03,24),mat(CORAL));band.position.set(-.65,.86,.35);gU.add(band);reg(band,'mug');
+// Desk lamp.
+var gD=G();cyl(.1,.1,.03,INK,1.25,.81,-.3,gD);cyl(.012,.012,.5,INK,1.25,1.05,-.3,gD);cyl(.04,.1,.12,GOLD,1.25,1.33,-.3,gD);
+// PC tower under the desk (no list entry of its own).
+var gT=G();box(.28,.6,.55,0xEDEEF1,1.95,.3,-.1,gT);
+var led=new THREE.Mesh(new THREE.BoxGeometry(.03,.03,.01),new THREE.MeshBasicMaterial({color:0x8B5CF6}));led.position.set(1.95,.5,.18);gT.add(led);
+// Books on the shelves.
+var gB=G();[2,2.55].forEach(function(y,j){[CORAL,PAPER,SAGE,BIRCH,GOLD,VIOLET,INK].forEach(function(c,i){if((i+j)%3===2)return;var h=.26+((i*37+j*11)%10)/50;box(.08,h,.22,c,-2.15+i*.1,y+.02+h/2,-1.48,gB,'shelf')})});
+// An office chair, pulled out a little and turned toward the desk. It rolls in last.
+var gC=G(),C=new THREE.Group();C.position.set(-.3,0,1.1);C.rotation.y=.35;gC.add(C);
+var SEAT=0x2B2E3B,FRAME=0x3B3F4E,PAD=0x353949;
+for(var a=0;a<5;a++){var th=a*Math.PI*2/5,lg=new THREE.Mesh(new THREE.BoxGeometry(.04,.03,.28),mat(FRAME));lg.rotation.y=th;lg.position.set(Math.sin(th)*.14,.07,Math.cos(th)*.14);sh(lg);C.add(lg);
+ var wh=new THREE.Mesh(new THREE.SphereGeometry(.028,10,8),mat(INK));wh.position.set(Math.sin(th)*.27,.028,Math.cos(th)*.27);sh(wh);C.add(wh)}
+cyl(.025,.025,.34,FRAME,0,.25,0,C);
+box(.5,.08,.48,SEAT,0,.45,0,C);box(.46,.02,.44,PAD,0,.5,-.01,C);
+box(.05,.34,.04,FRAME,0,.62,.25,C);box(.46,.5,.07,SEAT,0,.93,.27,C).rotation.x=.1;
+[-1,1].forEach(function(s){box(.035,.2,.035,FRAME,s*.26,.57,.02,C);box(.07,.03,.26,PAD,s*.26,.68,.02,C)});
+var steam=[0,1,2].map(function(){var m=new THREE.Mesh(new THREE.SphereGeometry(.025,8,8),new THREE.MeshBasicMaterial({color:0xFFFFFF,transparent:true,opacity:0}));S.add(m);return m}),blink=-1,appStep=-1;
 
 // Light by Wenzhou time: day 7-17, sunset 17-19, night 19-6 (blended over an hour at each change).
 var K={
@@ -1054,42 +1183,39 @@ function light(){
  dl.color.copy(p.dc);dl.intensity=p.di;lamp.intensity=p.lamp;
  stage.style.background='#'+p.bg.getHexString();stage.classList.toggle('night',p.bg.getHSL({}).l<.4);
 }
-var pics={},roomSrc={gym:'/assets/pixel-life-still-v8.png',study:'/assets/pixel-life-study-still-v9.png',bedroom:'/assets/pixel-life-bedroom-still-v9.png'};
-function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-function screenNow(){
- if(!window.LifeTimetable)return;var at;try{at=LifeTimetable.at(new Date())}catch(e){return}
- var src=roomSrc[at.room]||roomSrc.study,img=pics[src];
- if(!img){img=pics[src]=new Image();img.onload=screenNow;img.src=src;}
- var g=T1.image.getContext('2d'),W=512,H=288;
- g.fillStyle='#FBFBFC';g.fillRect(0,0,W,H);
- ['#F0566A','#F2B632','#8FB996'].forEach(function(c,i){g.fillStyle=c;g.beginPath();g.arc(16+i*18,13,5,0,6.3);g.fill()});
- g.fillStyle='#5D6170';g.font='500 12px Geist,"Noto Sans SC",sans-serif';g.textAlign='center';g.fillText('像素日常',W/2,17);g.textAlign='left';
- g.fillStyle='#506464';g.fillRect(0,26,W,H-26);
- if(img.complete&&img.naturalWidth){g.imageSmoothingEnabled=false;var ih=H-26,iw=ih*1.6;g.drawImage(img,(W-iw)/2,26,iw,ih)}
- var label='现在：'+at.label;g.font='500 15px Geist,"Noto Sans SC",sans-serif';
- var tw=g.measureText(label).width;g.fillStyle='rgba(28,31,46,.78)';rr(g,12,38,tw+82,30,15);g.fill();
- g.fillStyle='#E5364F';rr(g,16,42,56,22,11);g.fill();
- g.fillStyle='#FFFFFF';g.beginPath();g.arc(28,53,3,0,6.3);g.fill();g.font='600 11px Geist,sans-serif';g.fillText('LIVE',35,57);
- g.font='500 15px Geist,"Noto Sans SC",sans-serif';g.fillText(label,80,58);
- T1.needsUpdate=true;
-}
-function tick(){light();screenNow()}
-tick();setInterval(tick,30000);
+light();setInterval(light,30000);
 function size(){var w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
 new ResizeObserver(size).observe(stage);size();
 new IntersectionObserver(function(e){vis=e[0].isIntersecting}).observe(stage);
+// Drop-in: hidden until a third of the desk is on screen, then each group falls (or, the chair, rolls) into place.
+var dropAt=-1,dropped=reduce;
+function bounce(x){var n=7.5625,d=2.75;if(x<1/d)return n*x*x;if(x<2/d)return n*(x-=1.5/d)*x+.75;if(x<2.5/d)return n*(x-=2.25/d)*x+.9375;return n*(x-=2.625/d)*x+.984375}
+if(!reduce){drops.forEach(function(g){g.visible=false});new IntersectionObserver(function(e,o){if(e[0].isIntersecting){o.disconnect();dropAt=performance.now()+150}},{threshold:.35}).observe(stage)}
+function drop(t){
+ if(dropped||dropAt<0)return;var all=true;
+ drops.forEach(function(g,i){var u=(t-dropAt-i*170)/(g===gC?900:750);if(u<0){all=false;return}g.visible=true;
+  if(u>=1){g.position.set(0,0,0);return}all=false;
+  if(g===gC){var e=1-Math.pow(1-u,3);g.position.x=-2.4*(1-e)}else g.position.y=.9*(1-bounce(u));
+  if(!g.userData.hit&&u>.364&&g!==gC){g.userData.hit=1;foley(g===gU?'mug-drop':'thud')}});
+ if(all)dropped=true;
+}
 function frame(t){if(!vis)return;var i;for(i=0;i<6;i++)cur[i]+=(goal[i]-cur[i])*(reduce?1:.09);
 var th=cur[0]+(reduce||drag?0:Math.sin(t/2500)*.03),sp=Math.sin(cur[1]);
 cam.position.set(cur[3]+cur[2]*sp*Math.sin(th),cur[4]+cur[2]*Math.cos(cur[1]),cur[5]+cur[2]*sp*Math.cos(th));
-cam.lookAt(cur[3],cur[4],cur[5]);if(!reduce){led.scale.setScalar(.8+.3*Math.sin(t/400));var on=Math.floor(t/500)%2;if(on!==blink){blink=on;var g=T2.image.getContext('2d');g.fillStyle='#1C1F2E';g.fillRect(10,124,60,22);g.fillStyle='#F6C35B';g.fillText(on?'$ _':'$',10,140);T2.needsUpdate=true}
-steam.forEach(function(m,i){var p=(t/2600+i/3)%1;m.position.set(-.65+Math.sin(p*7+i)*.02,.93+p*.28,.35);m.material.opacity=.45*Math.sin(p*Math.PI);m.scale.setScalar(.7+p*1.2)})}R.render(S,cam)}
+cam.lookAt(cur[3],cur[4],cur[5]);drop(t);
+if(!reduce){led.scale.setScalar(.8+.3*Math.sin(t/400));var on=Math.floor(t/500)%2;if(on!==blink){blink=on;var g=T2.image.getContext('2d');g.fillStyle='#1C1F2E';g.fillRect(10,124,60,22);g.fillStyle='#F6C35B';g.fillText(on?'$ _':'$',10,140);T2.needsUpdate=true}
+ // The app's conversation loops every 16 s, redrawn about 12 times a second.
+ var st=Math.floor((t/1000%16)*12);if(st!==appStep){appStep=st;claudeApp(T1.image.getContext('2d'),st/12);T1.needsUpdate=true}
+ var mugIn=dropped?1:0;
+ steam.forEach(function(m,i){var p=(t/2600+i/3)%1;m.position.set(-.65+Math.sin(p*7+i)*.02,.93+p*.28,.35);m.material.opacity=.45*Math.sin(p*Math.PI)*mugIn;m.scale.setScalar(.7+p*1.2)})}
+R.render(S,cam)}
 requestAnimationFrame(function Lp(t){requestAnimationFrame(Lp);frame(t)});
 var moved=0,lx=0,ly=0,ray=new THREE.Raycaster(),mp=new THREE.Vector2();
 function hit(e){var r=cv.getBoundingClientRect();mp.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mp,cam);var h=ray.intersectObjects(picks)[0];return h?h.object.userData.k:null}
 function zoom(d){goal[2]=Math.max(1.5,Math.min(7,goal[2]+d))}
 cv.addEventListener('pointerdown',function(e){drag=true;moved=0;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',function(e){if(drag){var dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);goal[0]=Math.max(-1.1,Math.min(1.1,goal[0]-dx*.006));goal[1]=Math.max(.8,Math.min(1.5,goal[1]-dy*.004))}else{var k=hit(e);if(k!==hov){hov=k;glow();cv.className=k?'hot':''}}});
-cv.addEventListener('pointerup',function(e){drag=false;if(moved<6){var k=hit(e);if(k)pick(k)}});
+cv.addEventListener('pointermove',function(e){if(drag){var dx=e.clientX-lx,dy=e.clientY-ly;lx=e.clientX;ly=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);goal[0]=Math.max(-1.1,Math.min(1.1,goal[0]-dx*.006));goal[1]=Math.max(.8,Math.min(1.5,goal[1]-dy*.004))}else{var k=hit(e);if(k!==hov){hov=k;glow();cv.className=k?'hot':'';if(k&&e.pointerType!=='touch')foley(k)}}});
+cv.addEventListener('pointerup',function(e){drag=false;if(moved<6){var k=hit(e);if(k){pick(k);foley(k)}}});
 cv.addEventListener('pointercancel',function(){drag=false});
 cv.addEventListener('wheel',function(e){if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();zoom(e.deltaY*.004)},{passive:false});
 document.getElementById('zin').onclick=function(){zoom(-.6)};
@@ -1141,6 +1267,23 @@ io.observe(fw);
 (function(){
 if(matchMedia('(prefers-reduced-motion:reduce)').matches||!('IntersectionObserver' in window))return;
 function once(el,fn,margin){var io=new IntersectionObserver(function(es){if(es[0].isIntersecting){io.disconnect();fn()}},{rootMargin:margin||'0px 0px -12% 0px'});io.observe(el)}
+
+// 0. Hero headline: the second line builds itself, one letter (or character) at a time.
+(function(){
+ var ln=document.querySelectorAll('.hero h1 .ln')[1],sp=ln&&ln.firstElementChild;if(!sp||sp.children.length)return;
+ var txt=sp.textContent,j=0,cjk=/[\u3000-\u9fff\uff00-\uffef]/.test(txt),r=document.documentElement;
+ sp.textContent='';
+ (cjk?Array.from(txt):txt.split(/\s+/)).forEach(function(w,n){
+  if(n&&!cjk)sp.appendChild(document.createTextNode(' '));
+  var wd=document.createElement('span');wd.className='wd';
+  Array.from(w).forEach(function(ch){var i=document.createElement('i');i.textContent=ch;i.style.setProperty('--j',j++);i.style.setProperty('--r',((Math.random()*2-1)*16).toFixed(1)+'deg');wd.appendChild(i)});
+  sp.appendChild(wd)});
+ ln.classList.add('build');
+ function hidden(){return r.classList.contains('intro')||r.classList.contains('swap')}
+ function settle(){setTimeout(function(){ln.classList.add('built')},900+j*40+1100)}
+ if(!hidden())ln.classList.add('built');
+ else{var mo=new MutationObserver(function(){if(!hidden()){mo.disconnect();settle()}});mo.observe(r,{attributes:true,attributeFilter:['class']})}
+})();
 
 // 1. Headings: wrap each word (or each CJK phrase) in a clipped box, stagger by line, reveal when scrolled to.
 var CJK=/[　-鿿＀-￯]/;
