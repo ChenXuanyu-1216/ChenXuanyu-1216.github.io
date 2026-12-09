@@ -1633,27 +1633,6 @@ function layout(){
   track.style.height=Math.ceil(total+H)+'px';
   drawSheet();
 }
-/* Transitions: the camera keeps its calm move; the sections themselves make the entrance and the exit.
-   One kind per move . k runs 0 (at rest) → 1 (fully turned / away). */
-var FX=['door','fold','deal','page','flip','iris','dive','door-r','fold'];
-function piv(ox,oy,s){return 'translate('+ox+'px,'+oy+'px) '+s+' translate('+(-ox)+'px,'+(-oy)+'px)'}
-function effect(kind,r,k,arr){
-  // Smooth version: smaller angles (nothing turns fully edge-on), and every piece dissolves as it turns,
-  // so the leaving and arriving sections cross-fade instead of snapping in and out.
-  var w=r.w,vh=Math.min(r.h,H),vt=arr?0:r.h-vh,cy=vt+vh/2,o={tf:'',clip:'',fade:1},turn=1-.8*k*k;if(k<=0)return o;
-  switch(kind){
-    case 'door':  o.tf=arr?piv(0,cy,'rotateY('+k*72+'deg)'):piv(w,cy,'rotateY('+(-k*72)+'deg)');o.fade=turn;break;
-    case 'door-r':o.tf=arr?piv(w,cy,'rotateY('+(-k*72)+'deg)'):piv(0,cy,'rotateY('+k*72+'deg)');o.fade=turn;break;
-    case 'fold':  o.tf=arr?piv(w/2,vt+vh,'rotateX('+k*68+'deg)'):piv(w/2,vt,'rotateX('+(-k*68)+'deg)');o.fade=turn;break;
-    case 'deal':  o.tf=arr?piv(w/2,cy,'translate('+w*.32*k+'px,'+vh*.35*k+'px) rotate('+(-9*k)+'deg) scale('+(1-.12*k)+')')
-                          :piv(w/2,cy,'translate('+(-w*.28*k)+'px,'+(-vh*.22*k)+'px) rotate('+7*k+'deg) scale('+(1-.1*k)+')');o.fade=1-.6*k;break;
-    case 'page':  o.tf=piv(0,cy,'rotateY('+k*100+'deg)');o.fade=turn;break;   // both pages turn away from the camera
-    case 'flip':  o.tf=piv(w/2,cy,'rotateX('+(arr?1:-1)*k*85+'deg)');o.fade=turn;break;
-    case 'iris':  if(arr)o.clip='circle('+((1-k)*Math.hypot(w,vh)*.56+8).toFixed(1)+'px at '+w/2+'px '+cy+'px)';else{o.tf=piv(w/2,cy,'scale('+(1-.06*k)+')');o.fade=1-.4*k}break;
-    case 'dive':  if(arr){o.tf=piv(w/2,cy,'translateZ('+(-k*P*.55)+'px)');o.fade=1-.5*k}else{o.tf=piv(w/2,cy,'translateZ('+k*P*.32+'px)');o.fade=1-k}break;
-  }
-  return o;
-}
 function view(i,o){var r=L[i],ext=Math.max(0,r.h-H);return{x:r.x+W/2,y:r.y+(ext?Math.max(0,Math.min(o,ext))+H/2:r.h/2)}}
 function ss(t){t=Math.max(0,Math.min(1,t));return .5-.5*Math.cos(Math.PI*t)}   // sine ease: no surge in the middle
 function cam(s){
@@ -1692,15 +1671,10 @@ function frame(now){
   var c=cam(sm);camNow=c;sceneP=SC?Math.max(0,Math.min(1,sm/SC)):1;if(c.i<=1)scene(sceneP,now,dt);var still=c.d<.5&&c.p<.01,x=still?Math.round(c.x):c.x,y=still?Math.round(c.y):c.y;
   world.style.transform='translateZ('+(-c.d)+'px) rotateX('+c.p+'deg) translate3d('+(-x)+'px,'+(-y)+'px,0)';
   var cur=c.e<.5?c.i:c.i+1;
-  var moving=!reduce&&c.e>0&&c.e<1,kind=FX[c.i%FX.length];
   chunks.forEach(function(el,j){
-    var o=j===c.i?1-.55*c.e:j===c.i+1?.45+.55*c.e:.45,r=L[j],f={tf:'',clip:'',fade:1};
-    // Leaving and arriving overlap across most of the move, so there is never a gap or a hand-off moment.
-    if(moving&&j===c.i)f=effect(kind,r,ss(c.e/.8),false);
-    else if(moving&&j===c.i+1)f=effect(kind,r,1-ss((c.e-.15)/.85),true);
-    el.style.transform='translate3d('+r.x+'px,'+r.y+'px,0)'+(f.tf?' '+f.tf:'');
-    el.style.clipPath=f.clip;
-    o*=f.fade;
+    // Plain glide: the camera does the moving; sections stay flat on the surface and only brighten as they come into view.
+    var o=j===c.i?1-.55*c.e:j===c.i+1?.45+.55*c.e:.45,r=L[j];
+    el.style.transform='translate3d('+r.x+'px,'+r.y+'px,0)';
     el.style.opacity=o.toFixed(3);el.style.visibility=Math.abs(j-cur)>2?'hidden':'visible';
     el.style.pointerEvents=c.e>.08&&c.e<.92?'none':'auto';
   });
