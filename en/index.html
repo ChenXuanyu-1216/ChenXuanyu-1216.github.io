@@ -440,23 +440,15 @@ footer .wrap{position:relative;display:flex;justify-content:space-between;gap:24
 </style>
 
 <style id="long-take-css">
-/* ---------- Long take (trial): every section lives on one surface; a camera travels between them ---------- */
-html.lt{scroll-behavior:auto}
-#lt-stage{position:fixed;inset:0;overflow:hidden;z-index:1;perspective-origin:50% 50%;pointer-events:none}
-#lt-world{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
-#lt-sheet{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}
-.lt-chunk{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:auto;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.lt-chunk>section{padding:clamp(72px,11vh,130px) 0}
-.lt-chunk.lt-plate>.wrap{padding-top:0;padding-bottom:0}
-html.lt .plate{position:relative!important;top:auto!important;margin:0!important;transform:none!important}
-html.lt .plate::after{opacity:0!important}
-#lt-track{width:1px}
+/* ---------- Opening scene: the hero stays pinned while the first screens of scrolling play it; then the page scrolls on as normal ---------- */
+#lt-open{position:relative}
+#lt-pinbox{position:sticky;top:0;overflow-x:clip}   /* drifting words and off-globe pins must not widen the page */
 /* Opening scene: the hero dissolves and a globe rises and turns to Yuhuan, my hometown. */
 html.lt .hero.lt-scrub h1 .ln{overflow:visible}
 .lt-w{display:inline-block}
-#lt-globe{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;touch-action:pan-y}
+#lt-globe{position:absolute;left:0;top:0;width:100%;height:100vh;pointer-events:none;z-index:2;touch-action:pan-y}
 #lt-globe.grab{pointer-events:auto;cursor:grab}#lt-globe.grab:active{cursor:grabbing}
-.lt-geo{position:absolute;inset:0;pointer-events:none;z-index:3;font:500 12px/2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
+.lt-geo{position:absolute;left:0;top:0;width:100%;height:100vh;overflow:hidden;pointer-events:none;z-index:3;font:500 12px/2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--text)}
 .lt-geo p{margin:0;opacity:0;white-space:nowrap}
 .lt-geo p span{display:inline-block;min-width:12ch;color:var(--mute)}
 .lt-geo b{font-weight:500}
@@ -1553,7 +1545,6 @@ if(lo&&move){lo.classList.add('wait');when(lo,function(on){lo.classList.toggle('
 (function(){
 if(!document.body.animate)return;
 function here(){
- if(window.laLongTake&&laLongTake.section)return laLongTake.section();
  if(scrollY<innerHeight*.5)return '';
  var id='';document.querySelectorAll('main section[id]').forEach(function(s){if(s.getBoundingClientRect().top<innerHeight*.4)id=s.id});
  return id;
@@ -1582,130 +1573,31 @@ addEventListener('pageshow',function(e){if(e.persisted)document.querySelectorAll
 })();
 </script>
 <script id="long-take">
-// Long take. Each section is lifted onto one big surface, placed beside, below or to the left of the last.
-// Scrolling inside a tall section glides down it like normal reading; between sections the camera lifts
-// gently (a little distance and tilt, no roll, no bank) and settles on the next one.
+// Opening scene. The hero stays pinned at the top while the first ~2 screens of scrolling play a scene over it
+// (scrubbed by the scroll, so it rewinds when you scroll back). After that the page scrolls on as a normal page.
 (function(){
-var d=document,R=d.documentElement,main=d.querySelector('main');if(!main)return;
+var d=document,R=d.documentElement,main=d.querySelector('main'),hero=main&&main.querySelector('.hero');if(!hero)return;
 R.classList.add('lt');
 var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var stage=d.createElement('div');stage.id='lt-stage';
-var world=d.createElement('div');world.id='lt-world';stage.appendChild(world);
-var sheet=d.createElement('canvas');sheet.id='lt-sheet';sheet.setAttribute('aria-hidden','true');world.appendChild(sheet);
-var track=d.createElement('div');track.id='lt-track';
-var chunks=[];
-function chunk(nodes,dir,cls){nodes=nodes.filter(Boolean);if(!nodes.length)return;var c=d.createElement('div');c.className='lt-chunk'+(cls?' '+cls:'');
-  nodes.forEach(function(n){c.appendChild(n)});c.dataset.dir=dir||'';world.appendChild(c);chunks.push(c)}
-var work=d.getElementById('work'),plates=work?[].slice.call(work.querySelectorAll('.plate')):[];
-chunk([main.querySelector('.hero')]);
-chunk([d.getElementById('about')],'right');
-chunk([work],'down');
-var more=work&&work.querySelector('.more');
-plates.forEach(function(p,i){var w=d.createElement('div');w.className='wrap';w.appendChild(p);chunk([w],i?'right':'down','lt-plate')});
-if(more){var ms=d.createElement('section'),mw=d.createElement('div');mw.className='wrap';mw.appendChild(more);ms.appendChild(mw);chunk([ms],'down')}
-chunk([d.getElementById('pixel-life')],'down');
-chunk([d.getElementById('room')],'left');
-chunk([d.getElementById('contact'),d.querySelector('body>footer')],'down');
-main.appendChild(stage);d.body.appendChild(track);
-var secOf=[],last='';chunks.forEach(function(c,i){var s=c.querySelector('section[id]');if(s)last=s.id;secOf[i]=i?last:''});
-var navs=[].slice.call(d.querySelectorAll('header nav a[href^="#"]'));
-
-var W,H,P,gap,DW,FL,L=[],segs=[],total=0,readAt=[];
-function layout(){
-  W=innerWidth;H=innerHeight;gap=Math.round(W*.28);P=Math.max(1000,W);stage.style.perspective=P+'px';
-  DW=H*.5;FL=H*1.7;                                     // longer rests and longer moves: a flick of the wheel no longer rushes through
-  chunks.forEach(function(c){c.style.width=W+'px'});
-  L=[];
-  chunks.forEach(function(c,i){
-    var r={x:0,y:0,w:W,h:c.offsetHeight};
-    if(i){var p=L[i-1],dir=c.dataset.dir,dx=dir==='right'?1:dir==='left'?-1:0,dy=dir==='down'?1:0;
-      r.x=p.x+(dx>0?p.w+gap:dx<0?-(W+gap):0);
-      r.y=dy?p.y+p.h+gap:p.y+Math.max(0,p.h-H);            // sideways moves line up with where the last section ended
-      for(var n=0;n<60&&L.some(function(q){return r.x<q.x+q.w+gap/2&&r.x+r.w+gap/2>q.x&&r.y<q.y+q.h+gap/2&&r.y+r.h+gap/2>q.y});n++){
-        if(dx)r.x+=dx*(W+gap);else r.y+=gap;
-      }}
-    L.push(r);c.style.transform='translate3d('+r.x+'px,'+r.y+'px,0)';
-  });
-  segs=[];total=0;readAt=[];
-  SC=H*2.1;segs.push({t:'s',i:0,a:0,len:SC});total=SC;   // the opening scene plays first, pinned on the hero
-  L.forEach(function(r,i){var ext=Math.max(0,r.h-H);readAt[i]=total;segs.push({t:'r',i:i,a:total,len:ext+DW});total+=ext+DW;
-    if(i<L.length-1){segs.push({t:'f',i:i,a:total,len:FL});total+=FL}});
-  track.style.height=Math.ceil(total+H)+'px';
-  drawSheet();
-}
-function view(i,o){var r=L[i],ext=Math.max(0,r.h-H);return{x:r.x+W/2,y:r.y+(ext?Math.max(0,Math.min(o,ext))+H/2:r.h/2)}}
-function ss(t){t=Math.max(0,Math.min(1,t));return .5-.5*Math.cos(Math.PI*t)}   // sine ease: no surge in the middle
-function cam(s){
-  s=Math.max(0,Math.min(total,s));
-  for(var k=0;k<segs.length;k++){var g=segs[k];if(s<=g.a+g.len||k===segs.length-1){
-    var t=(s-g.a)/g.len,r=L[g.i],ext=Math.max(0,r.h-H);
-    if(g.t==='s'){var v0=view(0,0);return{x:v0.x,y:v0.y,d:0,p:0,i:0,e:0}}
-    if(g.t==='r'){var v=view(g.i,ext?(s-g.a-DW/2):0);return{x:v.x,y:v.y,d:0,p:0,i:g.i,e:0}}
-    var e=ss(t),a=view(g.i,1e9),b=view(g.i+1,0),dist=Math.hypot(b.x-a.x,b.y-a.y),arc=Math.sin(Math.PI*e);
-    return{x:a.x+(b.x-a.x)*e,y:a.y+(b.y-a.y)*e,d:arc*(reduce?dist*.08:Math.min(dist*.55,W*1.1)),p:reduce?0:arc*8,i:g.i,e:e};
-  }}
-}
-
-/* The surface: a faint dot grid, and a dashed gold route through the gaps between sections. */
-function drawSheet(){
-  var x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity,m=W*.6;
-  L.forEach(function(r){x0=Math.min(x0,r.x);y0=Math.min(y0,r.y);x1=Math.max(x1,r.x+r.w);y1=Math.max(y1,r.y+r.h)});
-  x0-=m;y0-=m;x1+=m;y1+=m;var SW=x1-x0,SH=y1-y0,k=Math.min(.35,4000/SW,4000/SH),c=sheet.getContext('2d');
-  sheet.width=Math.round(SW*k);sheet.height=Math.round(SH*k);sheet.style.width=SW+'px';sheet.style.height=SH+'px';
-  sheet.style.transform='translate3d('+x0+'px,'+y0+'px,0)';
-  c.setTransform(k,0,0,k,-x0*k,-y0*k);
-  c.fillStyle='rgba(236,236,242,.14)';
-  for(var y=Math.ceil(y0/64)*64;y<y1;y+=64)for(var x=Math.ceil(x0/64)*64;x<x1;x+=64)c.fillRect(x-1.5,y-1.5,3,3);
-  c.setLineDash([14,18]);c.lineWidth=3;c.strokeStyle='rgba(232,184,107,.6)';c.lineCap='round';c.beginPath();
-  for(var i=0;i<L.length;i++){var a=view(i,0),b=view(i,1e9);if(!i)c.moveTo(a.x,a.y);else c.lineTo(a.x,a.y);c.lineTo(b.x,b.y)}
-  c.stroke();c.setLineDash([]);
-  c.globalCompositeOperation='destination-out';c.fillStyle='#000';
-  L.forEach(function(r){c.fillRect(r.x+W*.04,r.y+24,r.w-W*.08,r.h-48)});
-  c.globalCompositeOperation='source-over';
-}
-
-var sm=0,lastT=performance.now(),raf=0;
-function frame(now){
-  var dt=Math.min(.05,(now-lastT)/1000);lastT=now;
-  var tg=scrollY;sm+=(tg-sm)*(reduce?1:1-Math.exp(-dt*3.2));if(Math.abs(tg-sm)<.3)sm=tg;
-  var c=cam(sm);camNow=c;sceneP=SC?Math.max(0,Math.min(1,sm/SC)):1;if(c.i<=1)scene(sceneP,now,dt);var still=c.d<.5&&c.p<.01,x=still?Math.round(c.x):c.x,y=still?Math.round(c.y):c.y;
-  world.style.transform='translateZ('+(-c.d)+'px) rotateX('+c.p+'deg) translate3d('+(-x)+'px,'+(-y)+'px,0)';
-  var cur=c.e<.5?c.i:c.i+1;
-  chunks.forEach(function(el,j){
-    // Plain glide: the camera does the moving; sections stay flat on the surface and only brighten as they come into view.
-    var o=j===c.i?1-.55*c.e:j===c.i+1?.45+.55*c.e:.45,r=L[j];
-    el.style.transform='translate3d('+r.x+'px,'+r.y+'px,0)';
-    el.style.opacity=o.toFixed(3);el.style.visibility=Math.abs(j-cur)>2?'hidden':'visible';
-    el.style.pointerEvents=c.e>.08&&c.e<.92?'none':'auto';
-  });
-  var sec=secOf[cur];navs.forEach(function(a){a.classList.toggle('here',!!sec&&a.getAttribute('href')==='#'+sec)});
-  raf=requestAnimationFrame(frame);
-}
-
-function offsetIn(el,c){var y=0,n=el;while(n&&n!==c){y+=n.offsetTop;n=n.offsetParent}return n===c?y:0}
-function target(el){var c=el.closest('.lt-chunk'),i=chunks.indexOf(c);if(i<0)return null;
-  var ext=Math.max(0,L[i].h-H),y=offsetIn(el,c)-90;return readAt[i]+(ext&&y>0?DW/2+Math.min(ext,y):DW*.25)}
-function goEl(el,instant){var t=target(el);if(t===null)return false;scrollTo({top:t,behavior:instant||reduce?'instant':'smooth'});if(instant)sm=t;return true}
-var camNow={i:0,e:0};
-/* The signal field dims behind content and brightens at the hero and the contact section. On the normal page it reads
-   that from scroll position; here it asks the camera instead (same formula). */
-function fieldFade(){var n=chunks.length-1,wH=(camNow.i===0?1-camNow.e:0)*(1-ss((sceneP-.08)/.4)),wC=camNow.i>=n?1:camNow.i===n-1?camNow.e:0;return Math.max(1-(1-wH)*.72,.28+.62*wC)}
-window.laLongTake={go:function(i){scrollTo({top:readAt[i]+DW*.25,behavior:'smooth'})},segs:function(){return segs},chunks:chunks,fade:fieldFade,section:function(){return secOf[Math.round(camNow.i+camNow.e)]||''}};
-
-d.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;
-  var id=decodeURIComponent(a.getAttribute('href').slice(1));
-  if(!id||id==='top'){e.preventDefault();scrollTo({top:0,behavior:'smooth'});return}
-  var el=d.getElementById(id);if(el&&world.contains(el)){e.preventDefault();goEl(el);history.replaceState(null,'','#'+id)}},true);
-var sIV=Element.prototype.scrollIntoView;
-Element.prototype.scrollIntoView=function(){if(world.contains(this)&&goEl(this))return;return sIV.apply(this,arguments)};
+// #lt-open is the runway (hero height + scene length); #lt-pinbox sticks to the top while the runway scrolls past.
+var run=d.createElement('div');run.id='lt-open';var heroC=d.createElement('div');heroC.id='lt-pinbox';
+hero.parentNode.insertBefore(run,hero);run.appendChild(heroC);heroC.appendChild(hero);
+var contact=d.getElementById('contact'),W=innerWidth,H=innerHeight,off=0;
+function ss(t){t=Math.max(0,Math.min(1,t));return .5-.5*Math.cos(Math.PI*t)}   // sine ease
+/* The signal field dims away from the hero and brightens at the contact section (the page's own formula),
+   and it also dims while the opening scene plays. */
+function fieldFade(){var r=hero.getBoundingClientRect(),k=Math.max(0,Math.min(1,-r.top/(r.height*.8))),c=contact?contact.getBoundingClientRect():null,kc=c?Math.max(0,Math.min(1,1-c.top/innerHeight)):0;
+  k=Math.max(k,ss((sceneP-.08)/.4));return Math.max(1-k*.72,.28+.62*kc)}
+window.laLongTake={fade:fieldFade,segs:function(){return[{t:'s',a:off,len:SC}]}};
 
 /* ---------- Opening scene (scrubbed by the scroll, so it rewinds when you scroll back) ----------
    0 → .45  the headline breaks apart: each word drifts up at its own speed, blurs and fades; the rest of the hero follows;
             the words shed gold dust, and the signal field's lines dim away.
    .22 → .85 a globe drawn in glowing gold coastlines rises from below like a planet over the horizon, shrinks into place
             and turns until Yuhuan faces you.
-   .8 → 1   a pin pulses on Yuhuan (home), a second marks Wenzhou Business College; coordinates and the local time settle in. Then the long take carries on to About. */
-var SC=0,sceneP=0,heroC=chunks[0],hero=heroC.querySelector('.hero');
+   .8 → 1   a pin pulses on Yuhuan (home), a second marks Wenzhou Business College; coordinates and the local time settle in.
+            Then the hero lets go and the page scrolls on to About. */
+var SC=0,sceneP=0;
 var gcv=d.createElement('canvas');gcv.id='lt-globe';gcv.setAttribute('aria-hidden','true');heroC.appendChild(gcv);var gx=gcv.getContext('2d');
 var geo=d.createElement('div');geo.className='lt-geo';
 geo.innerHTML='<div class="lt-geo-l"><p><span>Lat</span>28.1358° N</p><p><span>Lon</span>121.2264° E</p></div>'+
@@ -1727,7 +1619,7 @@ var SPD=[1.25,.75,1.05,.6,1.4,.85,1.15,.7,1.3,.95];
 function words(){var ws=[];if(!hero)return ws;hero.querySelectorAll('h1 .ln').forEach(function(ln){var w=ln.querySelectorAll('.lt-w,.wd');if(w.length)ws.push.apply(ws,w);else if(ln.firstElementChild)ws.push(ln.firstElementChild)});return ws}
 var rest=hero?[['.hi',1.3],['.lede',.8],['.cta-row',.6],['.hero-foot',.45]].map(function(a){return{el:hero.querySelector(a[0]),sp:a[1]}}).filter(function(a){return a.el}):[];
 var dust=null,lastP=-1;
-function makeDust(){dust=[];var hc=heroC.getBoundingClientRect(),rs=words().map(function(w){var r=w.getBoundingClientRect();return{x:r.left-hc.left,y:r.top-hc.top,w:r.width,h:r.height}}).filter(function(r){return r.w>0});
+function makeDust(){dust=[];var hc=gcv.getBoundingClientRect(),rs=words().map(function(w){var r=w.getBoundingClientRect();return{x:r.left-hc.left,y:r.top-hc.top,w:r.width,h:r.height}}).filter(function(r){return r.w>0});
   if(!rs.length)return;var tot=rs.reduce(function(s,r){return s+r.w*r.h},0);
   for(var k=0;k<(reduce?0:520);k++){var u=Math.random()*tot,r=rs[0];for(var q=0;q<rs.length;q++){u-=rs[q].w*rs[q].h;if(u<=0){r=rs[q];break}}
     dust.push({x:r.x+Math.random()*r.w,y:r.y+Math.random()*r.h,vx:(Math.random()-.5)*W*.32,vy:-H*(.15+Math.random()*.5),dl:.04+Math.random()*.22,s:.6+Math.random()*1.6,c:Math.random()})}}
@@ -1789,20 +1681,25 @@ function scene(p,now,dt){
   var pb=ss((p-.88)/.1),wb=proj(WB[0],WB[1],G);
   pinB.style.opacity=(pb*(wb.v>0?Math.min(1,wb.v*4):0)).toFixed(3);pinB.style.transform='translate('+wb.x.toFixed(1)+'px,'+wb.y.toFixed(1)+'px) scale('+(.6+.4*pb)+')';
   geoPs.forEach(function(el,i){var o=ss((p-.8-i*.035)/.1);el.style.opacity=o.toFixed(3);el.style.transform='translateY('+((1-o)*10)+'px)'});
-  gcv.classList.toggle('grab',p>.9&&camNow.e===0);
+  gcv.classList.toggle('grab',p>.9);
 }
 
+// A hero taller than the screen scrolls until its bottom meets the screen's, then pins; the scene runs for SC px of scroll.
+function layout(){W=innerWidth;H=innerHeight;SC=Math.round(H*2.1);var hh=hero.offsetHeight,st=Math.min(0,H-hh);
+  heroC.style.top=st+'px';run.style.height=(hh+SC)+'px';gcv.style.top=geo.style.top=(-st)+'px';geo.style.height=H+'px';
+  off=run.getBoundingClientRect().top+scrollY+Math.max(0,hh-H)}
+var lastT=performance.now(),lastP=-1;
+function frame(now){
+  var dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+  sceneP=SC?Math.max(0,Math.min(1,(scrollY-off)/SC)):1;
+  // Stop drawing once the scene has scrolled out of view, unless the globe is still easing back from a drag.
+  if(scrollY<off+SC+H*1.2&&(sceneP!==lastP||sceneP>.8||drag||Math.abs(dragL)+Math.abs(dragP)>.01))scene(sceneP,now,dt);
+  lastP=sceneP;requestAnimationFrame(frame);
+}
 layout();
-if(location.hash){var h=d.getElementById(decodeURIComponent(location.hash.slice(1)));if(h&&world.contains(h))goEl(h,true)}
-sm=scrollY;
-/* When a section changes height (images load, a desk item opens), keep the camera on the same spot of the same segment. */
-var pend=0;function relayout(){if(pend)return;pend=requestAnimationFrame(function(){pend=0;
-  var s=scrollY,k=0;while(k<segs.length-1&&s>segs[k].a+segs[k].len)k++;var g=segs[k],off=g?s-g.a:0,tf=g?off/g.len:0,wasR=g&&g.t==='r';
-  layout();g=segs[k];if(!g)return;var ns=g.a+(wasR?Math.min(off,g.len):tf*g.len);
-  if(Math.abs(ns-scrollY)>1){scrollTo({top:ns,behavior:'instant'});sm+=ns-s}})}
-addEventListener('resize',relayout);
-if('ResizeObserver' in window){var ro=new ResizeObserver(relayout);chunks.forEach(function(c){ro.observe(c)})}
-raf=requestAnimationFrame(frame);
+addEventListener('resize',layout);
+if('ResizeObserver' in window)new ResizeObserver(function(){layout()}).observe(hero);
+requestAnimationFrame(frame);
 })();
 </script>
 </body>
