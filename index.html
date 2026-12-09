@@ -1780,7 +1780,8 @@ function scene(p,now,dt){
   words().forEach(function(w,i){var sp=SPD[i%SPD.length],o=1-ss((p-.02-i*.012)/.3);
     w.style.transform=p>0?'translate('+((i%2?1:-1)*q*W*.03*sp)+'px,'+(-q*H*.55*sp)+'px)':'';w.style.opacity=p>0?o.toFixed(3):'';
     w.style.filter=p>0&&!reduce?'blur('+(q*7*sp).toFixed(1)+'px)':''});
-  rest.forEach(function(a,i){var o=1-ss((p-.03*i)/.3);a.el.style.transform=p>0?'translateY('+(-q*H*.35*a.sp)+'px)':'';a.el.style.opacity=p>0?o.toFixed(3):'';
+  // The scroll drives these now: drop their load-time reveal transition, or every frame restarts its 0.7s delay and they lag behind the words.
+  rest.forEach(function(a,i){var o=1-ss((p-.03*i)/.3);if(p>0)a.el.style.transition='none';a.el.style.transform=p>0?'translateY('+(-q*H*.35*a.sp)+'px)':'';a.el.style.opacity=p>0?o.toFixed(3):'';
     a.el.style.visibility=o<.02?'hidden':''});
   // 2. the globe rises, shrinks into place and turns to Wenzhou
   var m=Math.min(W,H),g=ss((p-.22)/.6),s=ss((p-.42)/.43),t=ss((p-.25)/.62);
