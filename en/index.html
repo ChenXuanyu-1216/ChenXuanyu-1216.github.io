@@ -451,7 +451,7 @@ html.lt{scroll-behavior:auto}
 html.lt .plate{position:relative!important;top:auto!important;margin:0!important;transform:none!important}
 html.lt .plate::after{opacity:0!important}
 #lt-track{width:1px}
-/* Opening scene: the hero dissolves and a globe rises and turns to Wenzhou. */
+/* Opening scene: the hero dissolves and a globe rises and turns to Yuhuan, my hometown. */
 html.lt .hero.lt-scrub h1 .ln{overflow:visible}
 .lt-w{display:inline-block}
 #lt-globe{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:2;touch-action:pan-y}
@@ -589,7 +589,7 @@ if(introSound.blocked()){holding=1;clearTimeout(r.introTimer);hint.classList.add
       <div class="cta-row"><a class="btn" href="#work">See my projects</a><a class="textlink" href="#contact">Get in touch</a></div>
     </div>
     <div class="hero-foot">
-      <p class="clock">It's <b id="clockTime">--:--</b> in Wenzhou</p>
+      <p class="clock">It's <b id="clockTime">--:--</b> in Yuhuan</p>
       <p class="field-note" id="fieldNote">The lines behind this page are a moving signal field. Move your cursor to press into it, and scroll to stir it.</p>
     </div>
   </div>
@@ -1722,16 +1722,16 @@ Element.prototype.scrollIntoView=function(){if(world.contains(this)&&goEl(this))
    0 → .45  the headline breaks apart: each word drifts up at its own speed, blurs and fades; the rest of the hero follows;
             the words shed gold dust, and the signal field's lines dim away.
    .22 → .85 a globe drawn in glowing gold coastlines rises from below like a planet over the horizon, shrinks into place
-            and turns until Wenzhou faces you.
-   .8 → 1   a pin pulses on Wenzhou; coordinates and the local time settle in. Then the long take carries on to About. */
+            and turns until Yuhuan faces you.
+   .8 → 1   a pin pulses on Yuhuan; coordinates and the local time settle in. Then the long take carries on to About. */
 var SC=0,sceneP=0,heroC=chunks[0],hero=heroC.querySelector('.hero');
 var gcv=d.createElement('canvas');gcv.id='lt-globe';gcv.setAttribute('aria-hidden','true');heroC.appendChild(gcv);var gx=gcv.getContext('2d');
 var geo=d.createElement('div');geo.className='lt-geo';
-geo.innerHTML='<div class="lt-geo-l"><p><span>Lat</span>27.9943° N</p><p><span>Lon</span>120.6994° E</p></div>'+
+geo.innerHTML='<div class="lt-geo-l"><p><span>Lat</span>28.1358° N</p><p><span>Lon</span>121.2264° E</p></div>'+
   '<div class="lt-geo-r"><p><span>Local time</span><b id="ltClock">--:--:--</b></p><p><span>Time zone</span>UTC+08:00</p></div>'+
-  '<div class="lt-pin"><i></i><span>Wenzhou</span><em>HOME</em></div>';
+  '<div class="lt-pin"><i></i><span>Yuhuan</span><em>HOME</em></div>';
 heroC.appendChild(geo);
-var pin=geo.querySelector('.lt-pin'),geoPs=[].slice.call(geo.querySelectorAll('p')),LAND=null,WZ=[120.6994,27.9943];
+var pin=geo.querySelector('.lt-pin'),geoPs=[].slice.call(geo.querySelectorAll('p')),LAND=null,WZ=[121.2264,28.1358];
 fetch('/assets/lt-land.json').then(function(r){return r.json()}).then(function(j){LAND=j}).catch(function(){});
 function tickClock(){try{d.getElementById('ltClock').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Shanghai',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date())}catch(e){}}
 tickClock();setInterval(tickClock,1000);
@@ -1750,7 +1750,7 @@ function makeDust(){dust=[];var hc=heroC.getBoundingClientRect(),rs=words().map(
   for(var k=0;k<(reduce?0:520);k++){var u=Math.random()*tot,r=rs[0];for(var q=0;q<rs.length;q++){u-=rs[q].w*rs[q].h;if(u<=0){r=rs[q];break}}
     dust.push({x:r.x+Math.random()*r.w,y:r.y+Math.random()*r.h,vx:(Math.random()-.5)*W*.32,vy:-H*(.15+Math.random()*.5),dl:.04+Math.random()*.22,s:.6+Math.random()*1.6,c:Math.random()})}}
 
-// Globe: orthographic projection, coastlines drawn as glowing gold lines. Drag to spin it; it eases back to Wenzhou.
+// Globe: orthographic projection, coastlines drawn as glowing gold lines. Drag to spin it; it eases back to Yuhuan.
 var dragL=0,dragP=0,drag=null;
 gcv.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:e.clientY,l:dragL,p:dragP};gcv.setPointerCapture(e.pointerId)});
 gcv.addEventListener('pointermove',function(e){if(!drag)return;dragL=drag.l-(e.clientX-drag.x)*.25;dragP=Math.max(-60,Math.min(60,drag.p+(e.clientY-drag.y)*.25))});
@@ -1773,7 +1773,7 @@ function scene(p,now,dt){
   // The scroll drives these now: drop their load-time reveal transition, or every frame restarts its 0.7s delay and they lag behind the words.
   rest.forEach(function(a,i){var o=1-ss((p-.03*i)/.3);if(p>0)a.el.style.transition='none';a.el.style.transform=p>0?'translateY('+(-q*H*.35*a.sp)+'px)':'';a.el.style.opacity=p>0?o.toFixed(3):'';
     a.el.style.visibility=o<.02?'hidden':''});
-  // 2. the globe rises, shrinks into place and turns to Wenzhou
+  // 2. the globe rises, shrinks into place and turns to Yuhuan
   var m=Math.min(W,H),g=ss((p-.22)/.6),s=ss((p-.42)/.43),t=ss((p-.25)/.62);
   if(!drag){dragL*=Math.exp(-dt*3);dragP*=Math.exp(-dt*3)}
   var G={r:mix(m*.82,m*(W<700?.44:.36),s),l:mix(25,112,t)+dragL,p:mix(-8,20,t)+dragP};
@@ -1801,7 +1801,7 @@ function scene(p,now,dt){
       for(k=0;k<LAND.length;k++)line(LAND[k],G);gx.stroke();gx.restore()}
     gx.globalAlpha=1;
   }
-  // 3. Wenzhou pin and readouts
+  // 3. Yuhuan pin and readouts
   var pa=ss((p-.84)/.1),wz=proj(WZ[0],WZ[1],G);
   pin.style.opacity=(pa*(wz.v>0?Math.min(1,wz.v*4):0)).toFixed(3);pin.style.transform='translate('+wz.x.toFixed(1)+'px,'+wz.y.toFixed(1)+'px) scale('+(.6+.4*pa)+')';
   geoPs.forEach(function(el,i){var o=ss((p-.8-i*.035)/.1);el.style.opacity=o.toFixed(3);el.style.transform='translateY('+((1-o)*10)+'px)'});
